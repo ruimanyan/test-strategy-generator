@@ -1,0 +1,363 @@
+{
+  "sources": [
+    {
+      "source_id": "PRD-01",
+      "type": "PRD",
+      "title": "智能电机控制器 PRD v2.4",
+      "locator": "PRD-FEISHU-001",
+      "version": "v2.4",
+      "updated_at": "2026-11-18",
+      "captured_at": "2026-11-28",
+      "authority": ["scope", "acceptance", "quality_targets"],
+      "status": "已读取"
+    },
+    {
+      "source_id": "JIRA-1234",
+      "type": "Jira issue",
+      "title": "OTA upgrade and power-loss recovery",
+      "locator": "IOT-1234",
+      "version": "fixVersion 2.4.0",
+      "updated_at": "2026-11-24",
+      "captured_at": "2026-11-28",
+      "authority": ["acceptance", "execution_status", "defects"],
+      "status": "已读取"
+    },
+    {
+      "source_id": "TB-RELEASE",
+      "type": "Teambition",
+      "title": "FW 2.4 PVT 发布计划",
+      "locator": "IOT-RELEASE-2.4",
+      "version": "Sprint 12 plan",
+      "updated_at": "2026-11-26",
+      "captured_at": "2026-11-28",
+      "authority": ["milestones", "owners", "dependencies"],
+      "status": "已读取"
+    },
+    {
+      "source_id": "FS-OTA-DESIGN",
+      "type": "Feishu doc",
+      "title": "双分区 OTA 与回滚设计",
+      "locator": "FS-DOC-OTA-2026",
+      "version": "design-v3",
+      "updated_at": "2026-11-22",
+      "captured_at": "2026-11-28",
+      "authority": ["architecture", "interface", "decisions"],
+      "status": "已读取"
+    }
+  ],
+  "source_conflicts": [
+    {
+      "topic": "升级失败后的回滚时间目标",
+      "source_ids": ["PRD-01", "FS-OTA-DESIGN"],
+      "detail": "PRD 要求 60 秒内恢复可用，设计文档当前写 90 秒",
+      "impact": "影响 R1 的升级可靠性判定和 PVT 门禁",
+      "status": "open",
+      "owner": "系统负责人",
+      "decision_point": "PVT 测试执行前"
+    }
+  ],
+  "project": {
+    "name": "智能电机控制器",
+    "version": "FW 2.4.0 / 主控板 HW C",
+    "lifecycle_stage": "DVT 转 PVT",
+    "intended_use": "工业设备闭环电机控制，设备可远程维护",
+    "change_summary": "新增 OTA 升级与断电恢复机制",
+    "release_decision": "决定是否进入 PVT 小批量试产",
+    "scope_in": [
+      "应用固件、Bootloader、CAN 通信与 OTA 链路",
+      "HW C 主控板及两种电机功率板变体"
+    ],
+    "scope_out": [
+      "云端管理平台功能测试",
+      "尚未完成改版的外置网关"
+    ],
+    "owners": [
+      "固件负责人",
+      "系统测试负责人",
+      "功能安全负责人"
+    ]
+  },
+  "embedded_system": {
+    "hardware_variants": [
+      "主控板 HW C",
+      "功率板 A/B，A 为最慢时钟与最高负载组合"
+    ],
+    "mcu_or_soc": [
+      "Cortex-M7 480 MHz"
+    ],
+    "software_platform": [
+      "RTOS",
+      "双分区 Bootloader"
+    ],
+    "interfaces": [
+      "CAN FD",
+      "UART 维护口",
+      "SPI 编码器",
+      "USB 本地升级"
+    ],
+    "real_time_constraints": [
+      "控制环 1 ms 周期，最大抖动 50 us",
+      "安全任务最坏响应时间 200 us"
+    ],
+    "resource_budgets": [
+      "Flash 使用率不超过 85%",
+      "栈余量不低于 25%",
+      "峰值功耗不超过 12 W"
+    ],
+    "power_and_recovery": [
+      "24 V 供电，支持 100 ms 瞬断",
+      "看门狗复位后进入安全状态并恢复非易失参数"
+    ],
+    "upgrade_mechanism": "双分区 OTA，签名校验，失败自动回滚",
+    "security_boundaries": [
+      "Bootloader 验签链",
+      "调试口在量产模式锁定",
+      "OTA 密钥由设备安全存储区保存"
+    ],
+    "environmental_profile": [
+      "工业室内，-20 至 60 摄氏度",
+      "振动与 EMC 按客户验收规范"
+    ],
+    "standards_and_regulations": [
+      "适用标准与版本待功能安全负责人确认"
+    ]
+  },
+  "functional_impacts": [
+    {
+      "id": "FI-1",
+      "change": "新增双分区 OTA、签名校验和失败回滚",
+      "function": "固件升级、启动、参数恢复",
+      "change_type": "新增/修改",
+      "impact": "升级中断可能导致无法启动或非易失参数不一致",
+      "source_refs": ["PRD-01", "JIRA-1234", "FS-OTA-DESIGN"],
+      "decision": "必须验证",
+      "priority": "P0",
+      "rationale": "现场升级不可逆风险高，且当前断电矩阵证据不足",
+      "required_evidence": "断电阶段矩阵、版本/签名检查和参数一致性记录"
+    },
+    {
+      "id": "FI-2",
+      "change": "Bootloader 与通信任务共享 Flash 写入和启动状态",
+      "function": "OTA、CAN 通信、重启",
+      "change_type": "修改",
+      "impact": "升级期间通信积压可能延长任务响应或增加回滚失败概率",
+      "source_refs": ["JIRA-1234", "FS-OTA-DESIGN"],
+      "decision": "条件验证",
+      "priority": "P1",
+      "rationale": "是否构成风险取决于升级时 CAN 负载和功率板变体",
+      "required_evidence": "最坏 CAN 负载下的升级、回滚和任务响应记录"
+    }
+  ],
+  "cross_impacts": [
+    {
+      "id": "XI-1",
+      "interaction": "OTA 写入 × CAN FD 突发负载 × 掉电恢复",
+      "failure_mode": "中断风暴和高总线负载叠加导致状态机卡死或回滚超时",
+      "affected": "固件升级、CAN 通信、安全状态、现场可维护性",
+      "source_refs": ["JIRA-1234", "PRD-01", "FS-OTA-DESIGN"],
+      "decision": "必须验证",
+      "priority": "P0",
+      "rationale": "跨任务、接口和异常状态的组合风险无法由单模块测试覆盖",
+      "environment": "HIL + 真实主控板 + CAN FD 干扰仪",
+      "oracle": "升级阶段可恢复、版本有效、状态报文在规定时间内恢复"
+    },
+    {
+      "id": "XI-2",
+      "interaction": "功率板 A 最慢时钟 × 最高控制负载 × 高温",
+      "failure_mode": "控制任务错过截止期或安全任务响应延迟",
+      "affected": "闭环控制、实时任务、安全告警",
+      "source_refs": ["PRD-01", "TB-RELEASE"],
+      "decision": "必须验证",
+      "priority": "P1",
+      "rationale": "A 变体资源最少且样机仅两套，需要优先占用真实台架",
+      "environment": "真实硬件矩阵 + 高温工况",
+      "oracle": "控制环抖动、安全任务响应时间和资源余量满足目标"
+    }
+  ],
+  "quality_attributes": [
+    {
+      "id": "QA-1",
+      "attribute": "实时性",
+      "target": "控制环抖动不超过 50 us；安全任务最坏响应时间不超过 200 us",
+      "impact": "最坏硬件组合下可能错过控制或安全截止期",
+      "measurement": "HIL 跟踪与数字示波器记录",
+      "worst_case": "功率板 A、最大 CAN 流量、高温边界",
+      "decision": "必须验证",
+      "priority": "P1",
+      "rationale": "实时性是关键质量属性，最坏硬件组合尚无有效余量证据",
+      "owner": "系统测试负责人",
+      "source_refs": ["PRD-01", "JIRA-1234"],
+      "required_evidence": "最坏任务集跟踪和余量报告"
+    },
+    {
+      "id": "QA-2",
+      "attribute": "升级可靠性",
+      "target": "任意写入阶段断电后恢复到签名有效且可启动的版本",
+      "impact": "升级失败可能造成现场设备不可用",
+      "measurement": "HIL 断电注入、版本检查和启动验证",
+      "worst_case": "最后写入阶段、连续复位、双分区之一损坏",
+      "decision": "必须验证",
+      "priority": "P0",
+      "rationale": "现场设备不可启动属于不可接受的发布风险",
+      "owner": "Bootloader 负责人",
+      "source_refs": ["PRD-01", "FS-OTA-DESIGN"],
+      "required_evidence": "断电矩阵与恢复报告"
+    },
+    {
+      "id": "QA-3",
+      "attribute": "资源余量",
+      "target": "Flash 使用率不超过 85%，栈余量不低于 25%，峰值功耗不超过 12 W",
+      "impact": "升级双分区可能压缩 Flash 余量并抬高峰值功耗",
+      "measurement": "构建分析、运行峰值采集与长稳趋势",
+      "worst_case": "功率板 A、最大负载、低温启动",
+      "decision": "必须验证",
+      "priority": "P1",
+      "rationale": "双分区升级可能改变 Flash 和峰值功耗余量",
+      "owner": "固件性能负责人",
+      "source_refs": ["PRD-01", "FS-OTA-DESIGN"],
+      "required_evidence": "构建报告、资源峰值和趋势数据"
+    }
+  ],
+  "baseline_validation": {
+    "objective": "确认新增 OTA 和恢复机制后，整机基本功能与发布基线仍可用",
+    "configs": ["主控板 HW C + 功率板 A", "主控板 HW C + 功率板 B"],
+    "required_flows": [
+      {
+        "flow": "上电、自检、版本识别和启动",
+        "preconditions": "烧录签名有效的 FW 2.4.0 基线",
+        "oracle": "启动成功，自检通过，版本与配置一致",
+        "evidence": "启动日志与版本截图",
+        "owner": "系统测试负责人"
+      },
+      {
+        "flow": "电机闭环控制与 CAN FD 状态交互",
+        "preconditions": "功率板 A/B 和电机台架可用",
+        "oracle": "核心控制链与状态报文符合验收标准",
+        "evidence": "控制曲线与总线追踪",
+        "owner": "系统测试负责人"
+      },
+      {
+        "flow": "异常恢复、关机重启和未变更诊断功能",
+        "preconditions": "完成重点 OTA 与实时性验证",
+        "oracle": "恢复后可继续正常工作，诊断告警无回归",
+        "evidence": "故障注入和冒烟回归报告",
+        "owner": "固件负责人"
+      }
+    ],
+    "regression_scope": [
+      "启动/自检/CAN FD 关键链路",
+      "安全状态、故障告警和参数持久化",
+      "未变更的关键诊断与维护流程"
+    ],
+    "evidence": [
+      "整机冒烟报告",
+      "CAN 总线追踪",
+      "版本、配置和样机编号"
+    ]
+  },
+  "risk_scale_basis": "设备台数",
+  "risks": [
+    {
+      "id": "R1",
+      "description": "OTA 写入中掉电导致设备变砖",
+      "trigger": "升级过程中掉电或复位",
+      "impact": 5,
+      "affected_scope": "全部可升级设备，约 1,200 台",
+      "affected_user_tier": 5,
+      "trigger_probability": 4,
+      "detectability_gap": 4,
+      "areas": ["OTA", "掉电", "启动恢复"],
+      "analysis_refs": ["FI-1", "XI-1", "QA-2"],
+      "source_refs": ["PRD-01", "JIRA-1234", "FS-OTA-DESIGN"],
+      "requirement_refs": ["REQ-OTA-12", "REQ-REC-03"],
+      "test_focus": "各分区写入阶段随机断电并重复启动",
+      "owner": "Bootloader 负责人"
+    },
+    {
+      "id": "R2",
+      "description": "最慢硬件组合下控制任务错过截止期",
+      "trigger": "最高中断负载、最大外设流量和高温同时发生",
+      "impact": 5,
+      "affected_scope": "功率板 A 设备群，约 300 台",
+      "affected_user_tier": 4,
+      "trigger_probability": 3,
+      "detectability_gap": 4,
+      "areas": ["实时性", "MCU", "硬件变体"],
+      "analysis_refs": ["XI-2", "QA-1", "QA-3"],
+      "source_refs": ["PRD-01", "TB-RELEASE"],
+      "requirement_refs": ["REQ-RT-04"],
+      "test_focus": "最坏任务集、最大 CAN 流量和高低温边界",
+      "owner": "固件性能负责人"
+    },
+    {
+      "id": "R3",
+      "description": "CAN FD 突发负载导致状态报文丢失或恢复过慢",
+      "trigger": "故障报警与升级状态同时占用总线",
+      "impact": 3,
+      "affected_scope": "出现告警叠加的现场设备，约 300 台",
+      "affected_user_tier": 4,
+      "trigger_probability": 3,
+      "detectability_gap": 3,
+      "areas": ["CAN", "通信接口", "故障恢复"],
+      "analysis_refs": ["FI-2", "XI-1"],
+      "source_refs": ["JIRA-1234", "FS-OTA-DESIGN"],
+      "requirement_refs": ["IF-CAN-08"],
+      "owner": "通信负责人"
+    }
+  ],
+  "test_focus": [
+    {
+      "focus": "升级状态机与回滚一致性",
+      "method": "状态转换、分区损坏注入、版本降级",
+      "environment": "HIL/真实硬件",
+      "oracle": "启动版本、签名状态、参数一致性和恢复时间"
+    }
+  ],
+  "environments": [
+    {
+      "name": "HIL 主台架",
+      "purpose": "实时、CAN、OTA 与故障注入",
+      "fidelity": "真实主控板 HW C + 模拟功率级",
+      "equipment": "CAN FD 干扰仪、程控电源、跟踪工具",
+      "coverage": ["CAN FD", "OTA", "掉电恢复"]
+    },
+    {
+      "name": "真实硬件矩阵",
+      "purpose": "硬件变体验证",
+      "fidelity": "主控板 HW C + 功率板 A/B",
+      "equipment": "电机台架、数据采集和校准设备",
+      "coverage": ["最坏负载", "功耗", "通信互操作"]
+    }
+  ],
+  "constraints": {
+    "hardware_availability": "HW C 样机 8 套，功率板 A 仅 2 套",
+    "lab_capacity": "HIL 台架每周共享 3 天，环境箱需外部预约",
+    "tooling": ["CANoe", "Trace 工具", "CI 单元测试", "自动化烧录"],
+    "schedule": "PVT 决策前 3 周",
+    "dependencies": ["云端签名服务测试版本", "功能安全评审窗口"]
+  },
+  "quality_gates": [
+    {
+      "name": "G1",
+      "criterion": "R1 和 R2 在真实硬件上关闭",
+      "evidence": "断电矩阵记录、版本检查、最坏负载跟踪",
+      "owner": "发布负责人"
+    }
+  ],
+  "assumptions": [
+    {
+      "content": "云端签名服务只作为升级包来源，不在本轮业务功能范围内",
+      "impact": "本轮仅验证设备侧验签和失败处理",
+      "owner": "系统负责人",
+      "decision_point": "PVT 进入前"
+    }
+  ],
+  "open_questions": [
+    {
+      "content": "功率板 B 是否与 A 共用相同驱动参数",
+      "impact": "影响硬件矩阵是否可合并",
+      "owner": "硬件负责人",
+      "decision_point": "测试执行前"
+    }
+  ]
+}

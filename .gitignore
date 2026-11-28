@@ -1,0 +1,7 @@
+node_modules/
+.tmp-*
+*.local.json
+strategy-context.json
+test-strategy.md
+Thumbs.db
+.DS_Store
