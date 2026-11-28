@@ -1,6 +1,0 @@
-interface:
-  display_name: "嵌入式测试策略生成器"
-  short_description: "为嵌入式固件、硬件集成与发布生成风险驱动的测试策略"
-  default_prompt: "Use $test-strategy-generator to reconcile the PRD, Jira, Teambition, and Feishu inputs into a risk-based embedded test strategy."
-policy:
-  allow_implicit_invocation: true

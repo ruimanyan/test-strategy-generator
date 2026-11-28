@@ -1,0 +1,492 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ruimanyan/test-strategy-generator/schemas/strategy-context.schema.json",
+  "title": "Embedded Test Strategy Context",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "sources",
+    "project",
+    "embedded_system",
+    "functional_impacts",
+    "cross_impacts",
+    "quality_attributes",
+    "baseline_validation",
+    "risk_scale_basis",
+    "risks"
+  ],
+  "properties": {
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "source_conflicts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/sourceConflict"
+      }
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "name",
+        "version",
+        "scope_in",
+        "scope_out"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "lifecycle_stage": {
+          "type": "string"
+        },
+        "intended_use": {
+          "type": "string"
+        },
+        "change_summary": {
+          "type": "string"
+        },
+        "release_decision": {
+          "type": "string"
+        },
+        "scope_in": {
+          "$ref": "#/$defs/stringList"
+        },
+        "scope_out": {
+          "$ref": "#/$defs/stringList"
+        },
+        "owners": {
+          "$ref": "#/$defs/stringList"
+        }
+      }
+    },
+    "embedded_system": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "hardware_variants": {
+          "$ref": "#/$defs/stringList"
+        },
+        "mcu_or_soc": {
+          "$ref": "#/$defs/stringList"
+        },
+        "software_platform": {
+          "$ref": "#/$defs/stringList"
+        },
+        "interfaces": {
+          "$ref": "#/$defs/stringList"
+        },
+        "real_time_constraints": {
+          "$ref": "#/$defs/stringList"
+        },
+        "resource_budgets": {
+          "$ref": "#/$defs/stringList"
+        },
+        "power_and_recovery": {
+          "$ref": "#/$defs/stringList"
+        },
+        "upgrade_mechanism": {
+          "type": "string"
+        },
+        "security_boundaries": {
+          "$ref": "#/$defs/stringList"
+        },
+        "environmental_profile": {
+          "$ref": "#/$defs/stringList"
+        },
+        "standards_and_regulations": {
+          "$ref": "#/$defs/stringList"
+        }
+      }
+    },
+    "functional_impacts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/functionalImpact"
+      }
+    },
+    "cross_impacts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/crossImpact"
+      }
+    },
+    "quality_attributes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/qualityAttribute"
+      }
+    },
+    "baseline_validation": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "objective": {
+          "type": "string"
+        },
+        "configs": {
+          "$ref": "#/$defs/stringList"
+        },
+        "required_flows": {
+          "type": "array"
+        },
+        "regression_scope": {
+          "$ref": "#/$defs/stringList"
+        },
+        "evidence": {
+          "$ref": "#/$defs/stringList"
+        }
+      }
+    },
+    "risk_scale_basis": {
+      "type": "string",
+      "description": "受影响对象计数口径，例如设备台数、站点数或终端用户数"
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/risk"
+      }
+    },
+    "test_focus": {
+      "type": "array"
+    },
+    "environments": {
+      "type": "array"
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "quality_gates": {
+      "type": "array"
+    },
+    "assumptions": {
+      "type": "array"
+    },
+    "open_questions": {
+      "type": "array"
+    },
+    "risk_thresholds": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "P0": {
+          "type": "number"
+        },
+        "P1": {
+          "type": "number"
+        },
+        "P2": {
+          "type": "number"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "stringList": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "decision": {
+      "type": "string",
+      "enum": [
+        "必须验证",
+        "条件验证",
+        "可继承证据",
+        "不验证",
+        "待确认"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "source_id",
+        "type",
+        "locator",
+        "captured_at",
+        "authority",
+        "status"
+      ],
+      "properties": {
+        "source_id": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "locator": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string"
+        },
+        "captured_at": {
+          "type": "string"
+        },
+        "authority": {
+          "$ref": "#/$defs/stringList"
+        },
+        "status": {
+          "type": "string"
+        }
+      }
+    },
+    "sourceConflict": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "topic",
+        "source_ids",
+        "status"
+      ],
+      "properties": {
+        "topic": {
+          "type": "string"
+        },
+        "source_ids": {
+          "$ref": "#/$defs/stringList"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "impact": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "decision_point": {
+          "type": "string"
+        }
+      }
+    },
+    "functionalImpact": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "id",
+        "change",
+        "function",
+        "change_type",
+        "impact",
+        "decision",
+        "rationale"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "change": {
+          "type": "string"
+        },
+        "function": {
+          "type": "string"
+        },
+        "change_type": {
+          "type": "string"
+        },
+        "impact": {
+          "type": "string"
+        },
+        "source_refs": {
+          "$ref": "#/$defs/stringList"
+        },
+        "decision": {
+          "$ref": "#/$defs/decision"
+        },
+        "priority": {
+          "type": "string"
+        },
+        "rationale": {
+          "type": "string"
+        },
+        "required_evidence": {
+          "type": "string"
+        }
+      }
+    },
+    "crossImpact": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "id",
+        "interaction",
+        "failure_mode",
+        "affected",
+        "decision"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "interaction": {
+          "type": "string"
+        },
+        "failure_mode": {
+          "type": "string"
+        },
+        "affected": {
+          "type": "string"
+        },
+        "source_refs": {
+          "$ref": "#/$defs/stringList"
+        },
+        "decision": {
+          "$ref": "#/$defs/decision"
+        },
+        "environment": {
+          "type": "string"
+        },
+        "oracle": {
+          "type": "string"
+        }
+      }
+    },
+    "qualityAttribute": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "id",
+        "attribute",
+        "target",
+        "measurement",
+        "decision"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "attribute": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "impact": {
+          "type": "string"
+        },
+        "measurement": {
+          "type": "string"
+        },
+        "worst_case": {
+          "type": "string"
+        },
+        "decision": {
+          "$ref": "#/$defs/decision"
+        },
+        "priority": {
+          "type": "string"
+        },
+        "rationale": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "source_refs": {
+          "$ref": "#/$defs/stringList"
+        }
+      }
+    },
+    "risk": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "id",
+        "description",
+        "affected_scope",
+        "affected_user_tier",
+        "impact",
+        "trigger_probability"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "analysis_refs": {
+          "$ref": "#/$defs/stringList"
+        },
+        "source_refs": {
+          "$ref": "#/$defs/stringList"
+        },
+        "requirement_refs": {
+          "$ref": "#/$defs/stringList"
+        },
+        "description": {
+          "type": "string"
+        },
+        "trigger": {
+          "type": "string"
+        },
+        "affected_scope": {
+          "type": "string"
+        },
+        "affected_user_tier": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "impact": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "trigger_probability": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "detectability_gap": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "areas": {
+          "$ref": "#/$defs/stringList"
+        },
+        "test_focus": {
+          "type": "string"
+        },
+        "test_method": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "string"
+        },
+        "evidence_deliverable": {
+          "type": "string"
+        },
+        "gate": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
+

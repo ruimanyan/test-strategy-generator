@@ -4,5 +4,6 @@ node_modules/
 *.local.json
 strategy-context.json
 test-strategy.md
+coverage/
 Thumbs.db
 .DS_Store

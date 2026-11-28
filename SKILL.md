@@ -216,14 +216,14 @@ metadata:
 
 ### 15. 形成可执行交付物
 
-优先按照 [assets/test-strategy-template.md](assets/test-strategy-template.md) 输出。也可以用脚本生成结构化草稿：
+优先按照 [examples/test-strategy-template.md](examples/test-strategy-template.md) 输出。也可以用脚本生成结构化草稿：
 
 ```bash
 node scripts/strategy_kit.mjs init --output strategy-context.json
 node scripts/strategy_kit.mjs generate --input strategy-context.json --output test-strategy.md
 ```
 
-需要参考输入结构时，复制并改写 [assets/example-context.json](assets/example-context.json)。
+需要参考输入结构时，复制并改写 [examples/strategy-context.example.json](examples/strategy-context.example.json)。字段约束见 [schemas/strategy-context.schema.json](schemas/strategy-context.schema.json)。
 
 生成内容必须经过策略负责人复核；脚本只负责一致性检查、风险排序和结构渲染，不替代工程判断。完成后检查：
 
