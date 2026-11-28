@@ -62,8 +62,8 @@ $test-strategy-generator
 也可以使用脚本生成结构化草稿：
 
 ```bash
-node scripts/strategy_kit.mjs init --output strategy-context.json
-node scripts/strategy_kit.mjs generate --input strategy-context.json --output test-strategy.md
+python scripts/strategy_kit.py init --output strategy-context.json
+python scripts/strategy_kit.py generate --input strategy-context.json --output test-strategy.md
 ```
 
 可参考 [示例输入](examples/strategy-context.example.json) 填写项目上下文，字段约束见 [JSON Schema](schemas/strategy-context.schema.json)。
@@ -89,5 +89,5 @@ node scripts/strategy_kit.mjs generate --input strategy-context.json --output te
 `-- SKILL.md
 ```
 
-需要 Node.js 18 或更高版本。脚本只依赖 Node.js 标准库。
+需要 Python 3.10 或更高版本。脚本只依赖 Python 标准库。
 

@@ -10,12 +10,12 @@
 
 ## 本地检查
 
-需要 Node.js 18 或更高版本。
+需要 Python 3.10 或更高版本。
 
 ```bash
-node scripts/validate_skill.mjs .
-node --test tests/strategy_kit.test.mjs
-node scripts/strategy_kit.mjs generate \
+python scripts/validate_skill.py .
+python -m unittest discover -s tests -p "test_*.py" -v
+python scripts/strategy_kit.py generate \
   --input examples/strategy-context.example.json \
   --output examples/test-strategy.example.md
 ```

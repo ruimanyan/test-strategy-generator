@@ -14,14 +14,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
-          node-version: "20"
+          python-version: "3.12"
 
       - name: Validate skill
-        run: node scripts/validate_skill.mjs .
+        run: python scripts/validate_skill.py .
 
       - name: Run tests
-        run: node --test tests/strategy_kit.test.mjs
+        run: python -m unittest discover -s tests -p "test_*.py" -v
 

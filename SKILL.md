@@ -219,8 +219,8 @@ metadata:
 优先按照 [examples/test-strategy-template.md](examples/test-strategy-template.md) 输出。也可以用脚本生成结构化草稿：
 
 ```bash
-node scripts/strategy_kit.mjs init --output strategy-context.json
-node scripts/strategy_kit.mjs generate --input strategy-context.json --output test-strategy.md
+python scripts/strategy_kit.py init --output strategy-context.json
+python scripts/strategy_kit.py generate --input strategy-context.json --output test-strategy.md
 ```
 
 需要参考输入结构时，复制并改写 [examples/strategy-context.example.json](examples/strategy-context.example.json)。字段约束见 [schemas/strategy-context.schema.json](schemas/strategy-context.schema.json)。
