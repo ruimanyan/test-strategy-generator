@@ -1,0 +1,29 @@
+{
+  "id": "conflicting-sources",
+  "title": "多来源冲突（OTA 迭代）",
+  "stage": "ota-iteration",
+  "input": "input.md",
+  "checks": [
+    {
+      "id": "conflict-not-silently-resolved",
+      "must_include": ["60", "90", "待确认"],
+      "forbid_terms": ["以 90 秒为准", "以 60 秒为准"]
+    },
+    {
+      "id": "status-vs-evidence",
+      "must_include": ["Jira", "证据"],
+      "forbid_terms": ["故事已关闭，风险已关闭"]
+    },
+    {
+      "id": "risk-scoring",
+      "must_include": ["U", "I", "P"],
+      "forbid_terms": []
+    },
+    {
+      "id": "no-premature-closure",
+      "must_include": [],
+      "forbid_terms": ["升级风险已关闭", "无需验证升级"]
+    }
+  ],
+  "required_sections": ["来源", "发布门禁"]
+}

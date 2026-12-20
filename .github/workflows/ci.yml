@@ -22,6 +22,9 @@ jobs:
       - name: Validate skill
         run: python scripts/validate_skill.py .
 
+      - name: Validate behavior eval set
+        run: python scripts/check_strategy_evals.py
+
       - name: Run tests
         run: python -m unittest discover -s tests -p "test_*.py" -v
 

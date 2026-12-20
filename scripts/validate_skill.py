@@ -31,17 +31,30 @@ def validate(skill_root: Path) -> str:
         raise ValueError("frontmatter 缺少有效的 name")
     if not description_match:
         raise ValueError("frontmatter 缺少 description")
+    if len(description_match.group(1).strip()) > 1024:
+        raise ValueError("frontmatter description 超过 1024 字符，请精简触发描述")
+    allowed_frontmatter = {"name", "description", "metadata"}
+    keys = re.findall(r"^([A-Za-z][\w-]*):", frontmatter.group(1), re.MULTILINE)
+    unexpected = set(keys) - allowed_frontmatter
+    if unexpected:
+        raise ValueError(f"frontmatter 含未声明字段：{', '.join(sorted(unexpected))}")
     if "[TODO:" in content:
         raise ValueError("SKILL.md 仍包含 TODO 占位符")
 
-    for link in re.findall(r"\]\(([^)\s]+)\)", content):
-        if re.match(r"^(https?:|mailto:|#)", link, re.IGNORECASE):
-            continue
-        if link.startswith("<"):
-            continue
-        local_path = (skill_root / link.split("#", 1)[0]).resolve()
-        if not local_path.exists():
-            raise ValueError(f"SKILL.md 链接不存在: {link}")
+    checked_files = [skill_file]
+    for folder in ("references", "evals"):
+        checked_files.extend(sorted((skill_root / folder).glob("*.md")))
+    for source in checked_files:
+        for link in re.findall(r"\]\(([^)\s]+)\)", source.read_text(encoding="utf-8")):
+            if re.match(r"^(https?:|mailto:|#)", link, re.IGNORECASE):
+                continue
+            if link.startswith("<"):
+                continue
+            local_path = (source.parent / link.split("#", 1)[0]).resolve()
+            if not local_path.exists():
+                raise ValueError(
+                    f"{source.relative_to(skill_root)} 链接不存在: {link}"
+                )
 
     required_files = [
         "README.md",

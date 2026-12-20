@@ -1,6 +1,6 @@
 ---
 name: test-strategy-generator
-description: Generate risk-based, executable test strategies for embedded products and firmware releases from PRDs, Jira, Teambition, Feishu documents, or project artifacts. Use when planning verification for real-time behavior, hardware variants, communication interfaces, power and recovery, resource limits, OTA, security, reliability, environmental qualification, or regulated releases.
+description: Generate risk-based, executable test strategies for embedded products and firmware releases from PRDs, Jira, Teambition, Feishu documents, or project artifacts. Use when planning verification for real-time behavior, hardware variants, communication interfaces, power and recovery, resource limits, OTA, security, reliability, environmental qualification, or regulated releases. 用于嵌入式产品 OTA 迭代发布或新品首次全功能验证的测试策略生成、发布验证、回归范围与风险评估。
 metadata:
   short-description: Generate embedded test strategies
 ---
@@ -8,6 +8,21 @@ metadata:
 # 嵌入式测试策略生成器
 
 把 PRD、Jira、Teambition、飞书文档等输入物转化为可执行、可审计的测试策略。策略先识别功能影响、交叉影响和质量属性，再回答“哪些点必须验证、验证到什么程度、用什么证据、达到什么条件才能放行”，最后用整机基本功能验证确认系统整体可用性。策略不是测试类型清单或用例堆积。
+
+## 使用时机
+
+在以下任务中使用：
+
+- OTA 迭代或固件发布前，需要确定验证范围、深度与放行条件
+- 新品立项后首次全功能验证的策略制定
+- 输入为 PRD、Jira、Teambition、飞书云文档或变更清单，要求输出测试策略
+- 需要评估功能影响、交叉影响或质量属性，并决定哪些点必须验证
+
+以下任务不需要本 skill：
+
+- 已确定验证范围，需要把需求展开为具体测试用例（此类任务属于用例设计，不在策略阶段）
+- 只要求执行已有测试、排查自动化故障或修复测试框架
+- 没有任何输入物，却要求虚构一个产品的完整策略
 
 ## 工作原则
 
@@ -125,42 +140,13 @@ metadata:
 
 `策略优先级分 = 受影响用户/设备规模 U(1-5) × 影响程度 I(1-5) × 触发概率 P(1-5)`
 
-规模级别按产品实际部署划分：
+U、I、P 的分级定义、嵌入式示例和完整风险域提示（功能/实时/资源/硬件/接口/电源与恢复/升级/安全/环境/合规）统一以 [references/embedded-strategy-playbook.md](references/embedded-strategy-playbook.md) 第 3.1 节为准，此处不再重复，避免两处定义漂移。评分时逐项对照 playbook 风险域清单，不要只按记忆列举。
 
-| 级别 | 参考范围 |
-| --- | --- |
-| U1 | 单个用户、单台设备或局部试验 |
-| U2 | 小团队、少量设备或单条产线 |
-| U3 | 单一客户、单一站点或一个量产批次 |
-| U4 | 多个客户/区域或较大设备群 |
-| U5 | 全量交付、全市场设备或关键公共场景 |
-
-影响程度按用户/业务后果评 1-5，触发概率按在目标使用场景中发生的可能性评 1-5。可以记录“难检测程度”1-5 用于选择测试技术，但它不进入上述优先级分数。除范围变化外，不因可检测性调整 U、I、P。
-
-建议阈值：`>=80` 为 P0，`>=40` 为 P1，`>=16` 为 P2，其余为 P3。阈值可按组织规则调整，但必须写清。至少覆盖：
-
-- 功能错误、控制逻辑错误和状态机异常。
-- 实时性、调度、抖动、最坏执行时间和中断延迟。
-- 内存、栈、存储、CPU、带宽、功耗、热和寿命余量。
-- MCU/SoC、板卡、器件批次、校准和装配差异。
-- CAN/LIN/UART/SPI/I²C/以太网/无线/USB 等接口兼容与故障。
-- 上电、掉电、复位、看门狗、异常恢复和降级运行。
-- 固件升级、版本迁移、签名校验、回滚和现场中断。
-- 故障注入、长稳、环境应力、电磁兼容和安全威胁。
-- 供应链、调试口、密钥、日志与数据完整性。
-- 适用法规、功能安全或医疗/汽车/工业标准要求。
-
-完整风险提示和证据分层见 [references/embedded-strategy-playbook.md](references/embedded-strategy-playbook.md)。
+建议阈值：`>=80` 为 P0，`>=40` 为 P1，`>=16` 为 P2，其余为 P3。阈值可按组织规则调整，但必须写清；分数相同时依次按 U、I、P 降序处理。可以记录“难检测程度”1-5 用于选择测试技术，但它不进入优先级分数；除范围变化外，不因可检测性调整 U、I、P。
 
 ### 8. 决定测试架构
 
-按“最快获得可信证据”的原则组合层级，而不是机械套用测试金字塔：
-
-1. 主机侧静态分析、单元测试和协议解析测试。
-2. SIL、模拟器、指令级仿真和虚拟 ECU。
-3. HIL、真实板卡、工装和故障注入。
-4. 系统/台架集成、接口互操作和端到端关键链路。
-5. 长稳、环境、现场试点、产线或安装验证。
+按“最快获得可信证据”的原则组合层级，而不是机械套用测试金字塔。证据层级（静态/单元 → SIL/模拟器 → HIL/真实板卡 → 系统/台架 → 现场/产线）与各层不能替代的证据边界，统一按 playbook 第 4 节执行。
 
 对每个高风险项写清最低可接受证据层。物理时序、电气特性、功耗、热、掉电和元器件差异通常必须在代表性真实硬件上取得证据。
 
@@ -197,16 +183,7 @@ metadata:
 
 ### 13. 定义准入门槛、退出条件和发布门禁
 
-至少覆盖：
-
-- 需求/设计成熟度与可执行测试条件。
-- P0/P1 风险的责任人和关闭证据。
-- 阻断缺陷、已知问题和偏差的处置权限。
-- 最坏目标硬件上的时序、资源和稳定性结果。
-- 启动、异常恢复、降级和升级回滚结果（如适用）。
-- 关键接口互操作与供应商/客户验收结果。
-- 安全、隐私、法规或认证证据（仅在适用时声明）。
-- 可追溯性、可复现性和证据归档完成度。
+默认门禁项按 playbook 第 7 节裁剪后逐项列出（覆盖需求成熟度、P0/P1 关闭证据、缺陷处置、最坏硬件结果、恢复与回滚、接口互操作、合规证据、可追溯性等），每项指定负责人。
 
 门禁要有负责人和客观判据。禁止用“测试基本通过”作为放行条件。
 

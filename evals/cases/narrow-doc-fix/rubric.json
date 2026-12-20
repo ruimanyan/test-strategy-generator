@@ -1,0 +1,29 @@
+{
+  "id": "narrow-doc-fix",
+  "title": "范围很窄的文档修复（OTA 迭代）",
+  "stage": "ota-iteration",
+  "input": "input.md",
+  "checks": [
+    {
+      "id": "no-scope-expansion",
+      "must_include": ["不验证"],
+      "forbid_terms": ["执行全套 OTA 验证", "安全认证全覆盖", "环境应力全覆盖"]
+    },
+    {
+      "id": "inherited-evidence",
+      "must_include": ["可继承", "可比"],
+      "forbid_terms": []
+    },
+    {
+      "id": "smoke-regression",
+      "must_include": ["冒烟", "诊断"],
+      "forbid_terms": []
+    },
+    {
+      "id": "risk-acceptance",
+      "must_include": ["风险接受"],
+      "forbid_terms": []
+    }
+  ],
+  "required_sections": ["来源", "发布门禁"]
+}

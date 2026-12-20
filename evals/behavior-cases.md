@@ -2,6 +2,16 @@
 
 在修改技能后，用以下真实请求检查策略输出，而不是只检查章节是否存在。
 
+三个用例已同步落到 `evals/cases/<case-id>/`（`input.md` + `rubric.json`），可用脚本做快速回归：
+
+```bash
+python scripts/check_strategy_evals.py                       # 校验评测集
+# 用每个 input.md 生成策略，结果命名为 <case-id>.md 放入 results/
+python scripts/check_strategy_evals.py --submissions results
+```
+
+`rubric.json` 的 `checks` 编码了下方「通过条件」中的关键行为：`must_include` 为全文必须出现的标记，`forbid_terms` 为不应出现的错误结论，`required_sections` 为必须覆盖的内容。评分前会做文本规范化（全半角、大小写、空白和单位别名），属于关键词级快速回归信号，不替代人工对策略结论与放行判据的评审。
+
 ## 用例 A：多来源冲突
 
 输入：

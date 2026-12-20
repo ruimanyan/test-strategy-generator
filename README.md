@@ -18,6 +18,20 @@ New-Item -ItemType Directory -Force (Split-Path $target) | Out-Null
 git clone https://github.com/ruimanyan/test-strategy-generator.git $target
 ```
 
+WorkBuddy：把整个目录放到用户级 `~/.workbuddy/skills/test-strategy-generator/`，或项目级 `<工作区>/.workbuddy/skills/test-strategy-generator/`，入口文件为目录下的 `SKILL.md`。
+
+## 调优与回归（本地）
+
+改动 `SKILL.md` 或 references 后，先跑仓库自检：
+
+```bash
+python scripts/validate_skill.py
+python scripts/check_strategy_evals.py
+python -m unittest discover -s tests -v
+```
+
+行为回归：用 `evals/cases/<case-id>/input.md` 生成策略，结果命名为 `<case-id>.md` 放入 results 目录，再执行 `python scripts/check_strategy_evals.py --submissions results`。评分是关键词级快速回归信号，结论和放行判据仍需人工评审。
+
 ## 核心能力
 
 - 统一处理 PRD、Jira、Teambition 和飞书云文档，并记录版本、更新时间及来源冲突。
